@@ -1,0 +1,2705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Christmas Gift Experience</title>
+  <!-- Optional Google Fonts with graceful offline serif/sans fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS & RESET
+       ===================================================================== */
+    :root {
+      --bg-deep: #07130e;
+      --bg-forest: #0d2119;
+      --bg-forest-light: #153125;
+      --burgundy: #5c141d;
+      --burgundy-light: #7a1c28;
+      --gold: #d4af37;
+      --gold-light: #f2d06b;
+      --gold-dim: rgba(212, 175, 55, 0.28);
+      --ivory: #f7f1e3;
+      --ivory-muted: #dfd5bf;
+      --snow: #fafbff;
+      --text-muted: rgba(247, 241, 227, 0.72);
+      --glass-bg: rgba(13, 33, 25, 0.76);
+      --glass-border: rgba(212, 175, 55, 0.3);
+      --shadow-soft: 0 20px 50px rgba(0, 0, 0, 0.55);
+      --shadow-gold: 0 0 28px rgba(212, 175, 55, 0.18);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 8px;
+      --font-display: 'Cinzel', Georgia, 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+      --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --transition: 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      color: var(--ivory);
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(212, 175, 55, 0.12) 0%, transparent 52%),
+        radial-gradient(ellipse at 15% 80%, rgba(122, 28, 40, 0.22) 0%, transparent 50%),
+        radial-gradient(ellipse at 85% 75%, rgba(21, 49, 37, 0.55) 0%, transparent 55%),
+        linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-forest) 45%, #091711 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Ambient Snow & Gold Particle Canvas */
+    #ambient-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* String Lights Header Decoration */
+    .string-lights {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 36px;
+      pointer-events: none;
+      z-index: 20;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      overflow: hidden;
+    }
+
+    .string-lights::before {
+      content: '';
+      position: absolute;
+      top: 6px;
+      left: -2%;
+      right: -2%;
+      height: 2px;
+      background: rgba(212, 175, 55, 0.25);
+    }
+
+    .bulb {
+      width: 8px;
+      height: 12px;
+      border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+      margin-top: 8px;
+      position: relative;
+      animation: twinkle 2.8s ease-in-out infinite alternate;
+    }
+
+    .bulb::before {
+      content: '';
+      position: absolute;
+      top: -3px;
+      left: 2px;
+      width: 4px;
+      height: 4px;
+      background: #2b2618;
+      border-radius: 1px;
+    }
+
+    .bulb.gold { background: var(--gold-light); box-shadow: 0 0 12px 3px rgba(242, 208, 107, 0.65); }
+    .bulb.red { background: #d94e5f; box-shadow: 0 0 12px 3px rgba(217, 78, 95, 0.55); animation-delay: 0.7s; }
+    .bulb.ivory { background: #fff8e7; box-shadow: 0 0 12px 3px rgba(255, 248, 231, 0.55); animation-delay: 1.4s; }
+
+    @keyframes twinkle {
+      0% { opacity: 0.45; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1.06); }
+    }
+
+    /* Starry Sky & Santa's Sleigh (upper background, non-interactive) */
+    .sky-layer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 220px;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .sky-star {
+      position: absolute;
+      background: #fff6cf;
+      border-radius: 50%;
+      box-shadow: 0 0 8px rgba(242, 208, 107, 0.85);
+      animation: starPulse 3.6s ease-in-out infinite alternate;
+    }
+
+    @keyframes starPulse {
+      0% { opacity: 0.28; transform: scale(0.8); }
+      100% { opacity: 0.95; transform: scale(1.2); }
+    }
+
+    .sleigh-runner {
+      position: absolute;
+      top: 46px;
+      left: -380px;
+      width: 340px;
+      opacity: 0.88;
+      filter: drop-shadow(0 0 12px rgba(242, 208, 107, 0.45));
+      animation: flySleigh 34s linear infinite;
+      will-change: transform;
+    }
+
+    @keyframes flySleigh {
+      0% { transform: translateX(0) translateY(10px) scale(0.9); opacity: 0; }
+      4% { opacity: 0.9; }
+      25% { transform: translateX(48vw) translateY(-10px) scale(0.96); }
+      45% { transform: translateX(calc(100vw + 420px)) translateY(6px) scale(1); opacity: 0.9; }
+      46%, 100% { transform: translateX(calc(100vw + 420px)) translateY(6px); opacity: 0; }
+    }
+
+    /* Festive Candy Cane & Corner Accents */
+    .section-accent-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin: 12px auto 0;
+      opacity: 0.9;
+    }
+
+    .gift-burst-particle {
+      position: fixed;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 80;
+      animation: burstOut 950ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes burstOut {
+      0% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(0.25) rotate(var(--rot)); opacity: 0; }
+    }
+
+    /* App Container */
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Views */
+    .view {
+      display: none;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 56px 20px 110px;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .view.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Typography Helpers */
+    .display-title {
+      font-family: var(--font-display);
+      letter-spacing: 0.06em;
+      color: var(--gold-light);
+      text-shadow: 0 2px 24px rgba(212, 175, 55, 0.25);
+    }
+
+    .serif-subtitle {
+      font-family: var(--font-serif);
+      font-style: italic;
+      color: var(--ivory-muted);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 13px 26px;
+      border-radius: 999px;
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform var(--transition), box-shadow var(--transition), background var(--transition), border-color var(--transition), opacity var(--transition);
+      text-decoration: none;
+      outline: none;
+    }
+
+    .btn:focus-visible {
+      box-shadow: 0 0 0 3px rgba(242, 208, 107, 0.55);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #e5c158 0%, #c89f2d 55%, #b38922 100%);
+      color: #161209;
+      font-weight: 600;
+      box-shadow: 0 8px 26px rgba(212, 175, 55, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    }
+
+    .btn-gold:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(212, 175, 55, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.6);
+    }
+
+    .btn-outline {
+      background: rgba(13, 33, 25, 0.65);
+      color: var(--gold-light);
+      border-color: var(--gold-dim);
+      backdrop-filter: blur(8px);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: rgba(212, 175, 55, 0.14);
+      border-color: var(--gold);
+      transform: translateY(-2px);
+    }
+
+    .btn-burgundy {
+      background: linear-gradient(135deg, var(--burgundy-light), var(--burgundy));
+      color: var(--ivory);
+      border-color: rgba(242, 208, 107, 0.35);
+      box-shadow: 0 8px 22px rgba(92, 20, 29, 0.45);
+    }
+
+    .btn-burgundy:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(122, 28, 40, 0.58);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    /* Section Header Bar (Back button + title) */
+    .experience-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 36px;
+      position: relative;
+    }
+
+    .back-btn-row {
+      width: 100%;
+      display: flex;
+      justify-content: flex-start;
+      margin-bottom: 18px;
+    }
+
+    .experience-header h2 {
+      font-size: clamp(1.75rem, 3.6vw, 2.75rem);
+      margin-bottom: 10px;
+    }
+
+    .experience-header p {
+      font-size: clamp(1.05rem, 1.8vw, 1.25rem);
+      max-width: 650px;
+    }
+
+    .divider-ornament {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin: 18px auto;
+      width: 240px;
+      color: var(--gold);
+      opacity: 0.85;
+    }
+
+    .divider-ornament::before,
+    .divider-ornament::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+
+    /* =====================================================================
+       WELCOME SCREEN
+       ===================================================================== */
+    #welcome-view {
+      min-height: 100vh;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 20px;
+    }
+
+    #welcome-view.active {
+      display: flex;
+    }
+
+    .welcome-card {
+      width: 100%;
+      max-width: 560px;
+      background: linear-gradient(165deg, rgba(21, 49, 37, 0.82) 0%, rgba(10, 26, 19, 0.9) 100%);
+      border: 1px solid rgba(212, 175, 55, 0.38);
+      border-radius: 28px;
+      padding: 48px 36px;
+      text-align: center;
+      box-shadow: var(--shadow-soft), var(--shadow-gold), inset 0 1px 0 rgba(242, 208, 107, 0.25);
+      backdrop-filter: blur(14px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .welcome-card::before {
+      content: '';
+      position: absolute;
+      inset: 10px;
+      border: 1px solid rgba(212, 175, 55, 0.14);
+      border-radius: 20px;
+      pointer-events: none;
+    }
+
+    .welcome-crest {
+      width: 84px;
+      height: 84px;
+      margin: 0 auto 20px;
+      filter: drop-shadow(0 0 18px rgba(242, 208, 107, 0.35));
+    }
+
+    .welcome-card h1 {
+      font-size: clamp(1.85rem, 4vw, 2.5rem);
+      line-height: 1.2;
+      margin-bottom: 12px;
+    }
+
+    .welcome-subtitle {
+      font-size: 1.25rem;
+      margin-bottom: 30px;
+      color: var(--ivory-muted);
+    }
+
+    .welcome-form {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-width: 360px;
+      margin: 0 auto;
+    }
+
+    .name-input {
+      width: 100%;
+      padding: 15px 20px;
+      border-radius: 999px;
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      background: rgba(7, 19, 14, 0.72);
+      color: var(--ivory);
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      text-align: center;
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .name-input::placeholder {
+      color: rgba(247, 241, 227, 0.48);
+    }
+
+    .name-input:focus {
+      border-color: var(--gold-light);
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.22);
+    }
+
+    .welcome-hint {
+      font-size: 0.78rem;
+      color: rgba(247, 241, 227, 0.55);
+      margin-top: 22px;
+    }
+
+    /* =====================================================================
+       MAIN DASHBOARD
+       ===================================================================== */
+    .dashboard-hero {
+      text-align: center;
+      margin-bottom: 42px;
+    }
+
+    .dashboard-eyebrow {
+      font-family: var(--font-sans);
+      text-transform: uppercase;
+      letter-spacing: 0.22em;
+      font-size: 0.75rem;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .dashboard-hero h2 {
+      font-size: clamp(1.9rem, 4vw, 3rem);
+      margin-bottom: 10px;
+    }
+
+    .dashboard-hero p {
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .experiences-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    .exp-card {
+      background: linear-gradient(155deg, rgba(21, 49, 37, 0.78) 0%, rgba(10, 26, 19, 0.88) 100%);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 30px 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+    }
+
+    .exp-card:hover,
+    .exp-card:focus-visible {
+      transform: translateY(-6px);
+      border-color: rgba(242, 208, 107, 0.65);
+      box-shadow: 0 22px 44px rgba(0, 0, 0, 0.48), 0 0 28px rgba(212, 175, 55, 0.16);
+      outline: none;
+    }
+
+    .exp-card.featured {
+      grid-column: span 1;
+      background: linear-gradient(145deg, rgba(92, 20, 29, 0.65) 0%, rgba(21, 49, 37, 0.86) 55%, rgba(10, 26, 19, 0.94) 100%);
+      border-color: rgba(242, 208, 107, 0.42);
+    }
+
+    @media (min-width: 980px) {
+      .experiences-grid {
+        grid-template-columns: repeat(6, 1fr);
+      }
+      .exp-card:nth-child(1),
+      .exp-card:nth-child(2),
+      .exp-card:nth-child(3) {
+        grid-column: span 2;
+      }
+      .exp-card:nth-child(4),
+      .exp-card:nth-child(5) {
+        grid-column: span 3;
+      }
+    }
+
+    .exp-icon-wrap {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      background: rgba(7, 19, 14, 0.55);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      transition: transform var(--transition);
+    }
+
+    .exp-card:hover .exp-icon-wrap {
+      transform: scale(1.07) rotate(-2deg);
+    }
+
+    .exp-badge {
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      margin-bottom: 8px;
+    }
+
+    .exp-card h3 {
+      font-family: var(--font-display);
+      font-size: 1.32rem;
+      color: var(--ivory);
+      margin-bottom: 10px;
+      letter-spacing: 0.03em;
+    }
+
+    .exp-card p {
+      font-size: 0.93rem;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+      flex: 1;
+    }
+
+    .exp-status {
+      font-size: 0.8rem;
+      color: var(--gold-light);
+      margin-bottom: 14px;
+      opacity: 0.9;
+    }
+
+    .final-note-banner {
+      margin-top: 44px;
+      text-align: center;
+      padding: 28px 24px;
+      border-radius: var(--radius-lg);
+      background: rgba(13, 33, 25, 0.55);
+      border: 1px solid rgba(212, 175, 55, 0.2);
+    }
+
+    .final-note-banner p {
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      font-style: italic;
+      color: var(--ivory-muted);
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    /* =====================================================================
+       EXPERIENCE 1: CHRISTMAS ADVENTURE GAME
+       ===================================================================== */
+    .adventure-stage {
+      max-width: 780px;
+      margin: 0 auto;
+      background: linear-gradient(165deg, rgba(21, 49, 37, 0.85), rgba(8, 22, 16, 0.94));
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 24px;
+      padding: 36px 32px;
+      box-shadow: var(--shadow-soft), var(--shadow-gold);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .adventure-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+    }
+
+    .adventure-scene-art {
+      width: 100%;
+      height: 150px;
+      border-radius: 16px;
+      background: radial-gradient(circle at 50% 45%, rgba(212, 175, 55, 0.16), rgba(7, 19, 14, 0.88));
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+
+    .adventure-content {
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .adventure-content.fading {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    .adventure-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.35rem, 2.6vw, 1.85rem);
+      color: var(--gold-light);
+      margin-bottom: 14px;
+    }
+
+    .adventure-text {
+      font-family: var(--font-serif);
+      font-size: 1.3rem;
+      line-height: 1.65;
+      color: var(--ivory);
+      margin-bottom: 28px;
+    }
+
+    .adventure-choices {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      padding: 16px 20px;
+      border-radius: 14px;
+      background: rgba(7, 19, 14, 0.65);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      color: var(--ivory);
+      font-family: var(--font-sans);
+      font-size: 0.96rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      transition: all var(--transition);
+    }
+
+    .choice-btn:hover,
+    .choice-btn:focus-visible {
+      background: rgba(212, 175, 55, 0.14);
+      border-color: var(--gold-light);
+      transform: translateX(6px);
+      outline: none;
+    }
+
+    .choice-arrow {
+      color: var(--gold);
+      font-size: 1.1rem;
+    }
+
+    /* =====================================================================
+       EXPERIENCE 2: SECRET ENVELOPES
+       ===================================================================== */
+    .limit-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: rgba(92, 20, 29, 0.45);
+      border: 1px solid rgba(242, 208, 107, 0.4);
+      color: var(--gold-light);
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-top: 14px;
+    }
+
+    .envelopes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 28px;
+      margin-top: 28px;
+    }
+
+    .envelope-card {
+      position: relative;
+      height: 196px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: transform var(--transition), opacity var(--transition), filter var(--transition);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .envelope-card:hover:not(.disabled),
+    .envelope-card:focus-visible:not(.disabled) {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 38px rgba(0, 0, 0, 0.55), 0 0 24px rgba(212, 175, 55, 0.25);
+      outline: none;
+    }
+
+    .envelope-card.disabled {
+      opacity: 0.42;
+      filter: grayscale(0.45);
+      cursor: not-allowed;
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 58%;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(0, 0, 0, 0.2));
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      border-bottom: 1px solid rgba(242, 208, 107, 0.25);
+      z-index: 2;
+    }
+
+    .envelope-card.opened .envelope-flap {
+      transform: rotateX(180deg);
+    }
+
+    .wax-seal {
+      position: absolute;
+      top: 44%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ivory);
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 700;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.48), inset 0 2px 4px rgba(255, 255, 255, 0.25);
+      border: 2px solid rgba(242, 208, 107, 0.45);
+      z-index: 3;
+      transition: transform 0.5s ease, opacity 0.4s ease;
+    }
+
+    .envelope-card.opened .wax-seal {
+      transform: translate(-50%, -50%) scale(1.35);
+      opacity: 0;
+    }
+
+    .envelope-label {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      color: var(--ivory);
+      z-index: 1;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+    }
+
+    .envelope-state {
+      font-size: 0.78rem;
+      color: var(--gold-light);
+      margin-top: 4px;
+      z-index: 1;
+    }
+
+    /* =====================================================================
+       EXPERIENCE 3: THE SURPRISE GIFT TREE
+       ===================================================================== */
+    .tree-scene {
+      position: relative;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 24px 16px 36px;
+      border-radius: 26px;
+      background:
+        radial-gradient(ellipse at 50% 82%, rgba(212, 175, 55, 0.22) 0%, transparent 55%),
+        radial-gradient(ellipse at 50% 25%, rgba(242, 208, 107, 0.1) 0%, transparent 48%),
+        linear-gradient(180deg, rgba(10, 26, 19, 0.65), rgba(7, 19, 14, 0.92));
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      box-shadow: var(--shadow-soft);
+      text-align: center;
+    }
+
+    .tree-svg-wrap {
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto -12px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .gifts-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+      gap: 16px 14px;
+      max-width: 740px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 3;
+      padding: 16px 10px 4px;
+    }
+
+    .gift-box-btn {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 8px;
+      border-radius: 14px;
+      transition: transform var(--transition), opacity var(--transition), filter var(--transition);
+    }
+
+    .gift-box-btn:hover:not(.disabled),
+    .gift-box-btn:focus-visible:not(.disabled) {
+      transform: translateY(-8px) scale(1.04);
+      outline: none;
+    }
+
+    .gift-box-btn.disabled {
+      opacity: 0.38;
+      filter: grayscale(0.5);
+      cursor: not-allowed;
+    }
+
+    .gift-lid {
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: left bottom;
+    }
+
+    .gift-box-btn.opened .gift-lid {
+      transform: translate(-6px, -16px) rotate(-22deg);
+    }
+
+    .gift-box-caption {
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      color: var(--ivory);
+      letter-spacing: 0.04em;
+    }
+
+    .gift-box-status {
+      font-size: 0.72rem;
+      color: var(--gold-light);
+    }
+
+    /* =====================================================================
+       EXPERIENCE 4: RANDOM CHRISTMAS GREETING CARD
+       ===================================================================== */
+    .cards-fan {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 18px;
+      margin: 24px 0 38px;
+    }
+
+    .pick-card {
+      width: 158px;
+      height: 214px;
+      border-radius: 16px;
+      background: linear-gradient(155deg, #6f1a25 0%, #440e15 100%);
+      border: 2px solid rgba(212, 175, 55, 0.55);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      text-align: center;
+      color: var(--gold-light);
+      font-family: var(--font-display);
+      font-size: 0.86rem;
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pick-card::before {
+      content: '';
+      position: absolute;
+      inset: 8px;
+      border: 1px dashed rgba(242, 208, 107, 0.38);
+      border-radius: 8px;
+      pointer-events: none;
+    }
+
+    .pick-card:hover,
+    .pick-card:focus-visible {
+      transform: translateY(-10px) rotate(-2deg);
+      box-shadow: 0 22px 40px rgba(0, 0, 0, 0.55), 0 0 24px rgba(212, 175, 55, 0.3);
+      border-color: var(--gold-light);
+      outline: none;
+    }
+
+    /* 3D Flip Revealed Greeting Card */
+    .greeting-flip-scene {
+      perspective: 1200px;
+      max-width: 560px;
+      margin: 0 auto;
+      display: none;
+    }
+
+    .greeting-flip-scene.active {
+      display: block;
+    }
+
+    .greeting-flip-card {
+      position: relative;
+      width: 100%;
+      min-height: 360px;
+      transform-style: preserve-3d;
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .greeting-flip-card.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .greeting-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 20px;
+      padding: 36px 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .greeting-front {
+      background: linear-gradient(155deg, #6f1a25 0%, #3d0c13 100%);
+      border: 2px solid var(--gold);
+      color: var(--gold-light);
+    }
+
+    .greeting-back {
+      background: linear-gradient(180deg, #faf4e6 0%, #efe5cd 100%);
+      color: #2c2419;
+      border: 3px solid #c9a236;
+      transform: rotateY(180deg);
+      box-shadow: var(--shadow-soft), inset 0 0 0 8px #f7f1e3, inset 0 0 0 9px rgba(201, 162, 54, 0.55);
+    }
+
+    .greeting-back h3 {
+      font-family: var(--font-display);
+      color: var(--burgundy);
+      font-size: 1.45rem;
+      margin-bottom: 14px;
+    }
+
+    .greeting-back p {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      line-height: 1.65;
+      color: #352b1e;
+      margin-bottom: 18px;
+    }
+
+    .greeting-signoff {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.15rem;
+      color: var(--burgundy-light);
+    }
+
+    .greeting-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    /* =====================================================================
+       EXPERIENCE 5: CHRISTMAS CAROL PERFORMANCE VIDEO
+       ===================================================================== */
+    .cinema-frame {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 16px;
+      border-radius: 22px;
+      background: linear-gradient(145deg, rgba(212, 175, 55, 0.35), rgba(92, 20, 29, 0.35), rgba(212, 175, 55, 0.25));
+      box-shadow: var(--shadow-soft), 0 0 40px rgba(212, 175, 55, 0.14);
+    }
+
+    .video-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #07110d;
+    }
+
+    .video-stage video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      background: #000;
+    }
+
+    .video-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      background: radial-gradient(circle at center, rgba(13, 33, 25, 0.84), rgba(6, 15, 11, 0.94));
+      transition: opacity 0.4s ease;
+    }
+
+    .video-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .video-overlay h3 {
+      font-family: var(--font-display);
+      font-size: clamp(1.3rem, 2.8vw, 1.9rem);
+      color: var(--gold-light);
+      margin-bottom: 10px;
+    }
+
+    .video-overlay p {
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      color: var(--ivory-muted);
+      max-width: 520px;
+      margin-bottom: 22px;
+    }
+
+    .video-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: rgba(7, 19, 14, 0.86);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+    }
+
+    .vc-btn {
+      background: transparent;
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      color: var(--gold-light);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: background 0.25s ease;
+    }
+
+    .vc-btn:hover {
+      background: rgba(212, 175, 55, 0.16);
+    }
+
+    .vc-seek {
+      flex: 1;
+      min-width: 120px;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+
+    .vc-vol {
+      width: 82px;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+
+    .vc-time {
+      font-size: 0.78rem;
+      color: var(--ivory-muted);
+      font-variant-numeric: tabular-nums;
+      min-width: 82px;
+      text-align: center;
+    }
+
+    /* =====================================================================
+       MODAL (FOR ENVELOPE & GIFT REVEALS)
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(4, 11, 8, 0.82);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-backdrop.visible {
+      opacity: 1;
+    }
+
+    .letter-modal {
+      width: 100%;
+      max-width: 540px;
+      background: linear-gradient(180deg, #faf4e6 0%, #efe4cb 100%);
+      color: #2b2318;
+      border-radius: 18px;
+      padding: 38px 32px;
+      text-align: center;
+      border: 3px solid #c9a236;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65), inset 0 0 0 8px #f7f1e3, inset 0 0 0 9px rgba(201, 162, 54, 0.5);
+      transform: translateY(20px) scale(0.96);
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+    }
+
+    .modal-backdrop.visible .letter-modal {
+      transform: translateY(0) scale(1);
+    }
+
+    .letter-modal h3 {
+      font-family: var(--font-display);
+      color: var(--burgundy);
+      font-size: 1.5rem;
+      margin-bottom: 14px;
+    }
+
+    .letter-modal p {
+      font-family: var(--font-serif);
+      font-size: 1.32rem;
+      line-height: 1.65;
+      color: #362c1f;
+      margin-bottom: 24px;
+    }
+
+    .letter-modal .modal-eyebrow {
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #8f6e1b;
+      margin-bottom: 8px;
+    }
+
+    /* =====================================================================
+       PERSISTENT FLOATING AUDIO BAR
+       ===================================================================== */
+    .audio-bar {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(120%);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(11, 28, 21, 0.88);
+      border: 1px solid rgba(212, 175, 55, 0.42);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(12px);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      max-width: calc(100vw - 24px);
+    }
+
+    .audio-bar.visible {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .audio-icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      background: rgba(212, 175, 55, 0.12);
+      color: var(--gold-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.25s ease;
+    }
+
+    .audio-icon-btn:hover {
+      background: rgba(212, 175, 55, 0.25);
+    }
+
+    .audio-label {
+      font-size: 0.78rem;
+      color: var(--ivory-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 170px;
+    }
+
+    .audio-slider {
+      width: 78px;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+
+    /* Footer */
+    .site-footer {
+      text-align: center;
+      padding: 20px 16px 86px;
+      font-size: 0.76rem;
+      color: rgba(247, 241, 227, 0.45);
+      position: relative;
+      z-index: 2;
+    }
+
+    @media (max-width: 600px) {
+      .welcome-card { padding: 36px 22px; }
+      .adventure-stage { padding: 26px 20px; }
+      .audio-label { display: none; }
+      .letter-modal { padding: 28px 20px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Subtle Snowfall & Golden Particles Canvas -->
+  <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+
+  <!-- Warm String Lights along the top -->
+  <div class="string-lights" aria-hidden="true" id="string-lights"></div>
+
+  <!-- Starry Sky & Santa's Sleigh -->
+  <div class="sky-layer" aria-hidden="true" id="sky-layer">
+    <div class="sleigh-runner">
+      <svg viewBox="0 0 360 110" width="100%" height="auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="sleighTrail" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#f2d06b" stop-opacity="0"/>
+            <stop offset="70%" stop-color="#f2d06b" stop-opacity="0.32"/>
+            <stop offset="100%" stop-color="#fff6cf" stop-opacity="0.72"/>
+          </linearGradient>
+        </defs>
+        <!-- Glowing Trail -->
+        <path d="M0 78 Q55 68 96 74" stroke="url(#sleighTrail)" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="42" cy="70" r="1.8" fill="#fff6cf" opacity="0.8"/>
+        <circle cx="64" cy="64" r="1.4" fill="#f2d06b" opacity="0.75"/>
+        <circle cx="78" cy="76" r="1.6" fill="#fff6cf" opacity="0.7"/>
+        <!-- Reins -->
+        <path d="M168 62 Q208 54 252 60 Q282 54 316 58" stroke="#f2d06b" stroke-width="1.2" opacity="0.85"/>
+        <!-- Sleigh -->
+        <path d="M98 78 L168 78 C178 78 182 68 176 62" stroke="#f2d06b" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M104 70 L166 70 L160 56 C148 56 138 62 124 62 L106 58 Z" fill="#7a1c28" stroke="#f2d06b" stroke-width="1.3"/>
+        <!-- Gift Sack -->
+        <circle cx="118" cy="52" r="10" fill="#5c141d" stroke="#f2d06b" stroke-width="1.1"/>
+        <!-- Santa Silhouette -->
+        <circle cx="142" cy="48" r="6" fill="#f7f1e3"/>
+        <path d="M134 45 L146 37 L151 45 Z" fill="#b32e3e"/>
+        <circle cx="146" cy="37" r="2.2" fill="#fff6cf"/>
+        <path d="M134 59 C134 52 150 52 150 61" fill="#b32e3e"/>
+        <path d="M139 50 C142 54 146 54 149 50" fill="#fff6cf"/>
+        <!-- Reindeer 1 (Back) -->
+        <g transform="translate(210, 44)">
+          <ellipse cx="22" cy="18" rx="13" ry="6.5" fill="#d8c3a5"/>
+          <path d="M32 14 L38 4 L43 8" stroke="#d8c3a5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M38 4 L35 -2 M38 4 L42 -3 M37 1 L33 0" stroke="#f2d06b" stroke-width="1.2" stroke-linecap="round"/>
+          <path d="M14 23 L10 34 M19 24 L18 35 M27 23 L31 33 M30 22 L37 31" stroke="#d8c3a5" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="44" cy="9" r="1.4" fill="#d8c3a5"/>
+        </g>
+        <!-- Reindeer 2 (Lead with warm glowing nose) -->
+        <g transform="translate(274, 38)">
+          <ellipse cx="24" cy="19" rx="14" ry="7" fill="#e6d3b3"/>
+          <path d="M35 14 L42 3 L48 8" stroke="#e6d3b3" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M42 3 L38 -4 M42 3 L46 -4 M41 0 L36 -2" stroke="#f2d06b" stroke-width="1.3" stroke-linecap="round"/>
+          <path d="M15 24 L10 36 M21 25 L20 37 M29 24 L34 35 M33 23 L40 32" stroke="#e6d3b3" stroke-width="2.1" stroke-linecap="round"/>
+          <circle cx="49" cy="8.5" r="2.6" fill="#ff5a66"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- =================================================================
+         WELCOME SCREEN
+         ================================================================= -->
+    <section id="welcome-view" class="active visible" aria-label="Welcome to The Christmas Gift Experience">
+      <div class="welcome-card">
+        <!-- Inline SVG Christmas Star Crest -->
+        <svg class="welcome-crest" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="50" cy="50" r="44" stroke="url(#goldGrad)" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.65"/>
+          <path d="M50 10L57.5 39.5L88 50L57.5 60.5L50 90L42.5 60.5L12 50L42.5 39.5L50 10Z" fill="url(#goldGrad)"/>
+          <circle cx="50" cy="50" r="6" fill="#fff8e7"/>
+          <defs>
+            <linearGradient id="goldGrad" x1="12" y1="10" x2="88" y2="90" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#f7df8d"/>
+              <stop offset="0.5" stop-color="#d4af37"/>
+              <stop offset="1" stop-color="#9e7a18"/>
+            </linearGradient>
+          </defs>
+        </svg>
+
+        <h1 class="display-title" id="welcome-title-el">The Christmas Gift Experience</h1>
+        <p class="serif-subtitle welcome-subtitle" id="welcome-subtitle-el">A private winter evening of stories, secrets, and carols prepared just for you.</p>
+
+        <form class="welcome-form" id="welcome-form">
+          <label for="visitor-name-input" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;">Enter your name</label>
+          <input
+            type="text"
+            id="visitor-name-input"
+            class="name-input"
+            placeholder="Enter your name..."
+            maxlength="40"
+            autocomplete="given-name"
+            required
+          >
+          <button type="submit" class="btn btn-gold" id="enter-btn">
+            Enter the Christmas World
+          </button>
+        </form>
+
+        <p class="welcome-hint">Entering will begin the ambient Christmas music if configured. You can pause or adjust the volume at any time.</p>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         MAIN DASHBOARD
+         ================================================================= -->
+    <main id="dashboard-view" class="view" aria-label="Christmas Dashboard">
+      <div class="dashboard-hero">
+        <div class="dashboard-eyebrow">Merry Christmas</div>
+        <h2 class="display-title">Welcome, <span class="js-visitor-name">Friend</span></h2>
+        <p class="serif-subtitle">Choose an experience below to unwrap your evening. Your music will continue softly as you explore.</p>
+        <div class="divider-ornament" aria-hidden="true">✦</div>
+      </div>
+
+      <div class="experiences-grid">
+        <!-- 1. Christmas Adventure Game -->
+        <article class="exp-card" tabindex="0" role="button" data-open-view="adventure-view" aria-label="Open Christmas Adventure Game">
+          <div class="exp-icon-wrap" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#f2d06b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 3h6l1 3H8l1-3z"/>
+              <path d="M7 6h10l-1 11H8L7 6z"/>
+              <path d="M9 21h6"/>
+              <circle cx="12" cy="11" r="2" fill="#f2d06b" fill-opacity="0.45"/>
+            </svg>
+          </div>
+          <span class="exp-badge">Experience I · Interactive Story</span>
+          <h3>Christmas Adventure Game</h3>
+          <p>Step into <em>The Midnight Lantern</em> — a branching winter tale where every choice shapes the Christmas magic you discover.</p>
+          <span class="btn btn-outline">Begin the Tale</span>
+        </article>
+
+        <!-- 2. Secret Envelopes -->
+        <article class="exp-card" tabindex="0" role="button" data-open-view="envelopes-view" aria-label="Open Secret Envelopes">
+          <div class="exp-icon-wrap" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#f2d06b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="5" width="20" height="14" rx="2"/>
+              <path d="M2 7l10 6 10-6"/>
+              <circle cx="12" cy="13" r="2.2" fill="#7a1c28" stroke="#f2d06b"/>
+            </svg>
+          </div>
+          <span class="exp-badge">Experience II · Sealed Notes</span>
+          <h3>Secret Envelopes</h3>
+          <p>Six wax-sealed Christmas letters await you — yet you may break the seal on only <strong>two</strong>. Choose with care.</p>
+          <div class="exp-status" id="dash-env-status">2 of 2 envelopes remaining</div>
+          <span class="btn btn-outline">Choose Envelopes</span>
+        </article>
+
+        <!-- 3. The Surprise Gift Tree -->
+        <article class="exp-card" tabindex="0" role="button" data-open-view="tree-view" aria-label="Open The Surprise Gift Tree">
+          <div class="exp-icon-wrap" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#f2d06b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l-5 7h3l-4 7h12l-4-7h3l-5-7z" fill="#153125"/>
+              <path d="M12 17v4"/>
+              <path d="M9 21h6"/>
+            </svg>
+          </div>
+          <span class="exp-badge">Experience III · One Gift</span>
+          <h3>The Surprise Gift Tree</h3>
+          <p>Beneath the glowing evergreen sit six wrapped presents. You may unwrap only <strong>one</strong> surprise gift this season.</p>
+          <div class="exp-status" id="dash-gift-status">1 gift waiting to be unwrapped</div>
+          <span class="btn btn-outline">Visit the Tree</span>
+        </article>
+
+        <!-- 4. Random Christmas Greeting Card -->
+        <article class="exp-card" tabindex="0" role="button" data-open-view="cards-view" aria-label="Open Random Christmas Greeting Card">
+          <div class="exp-icon-wrap" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#f2d06b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="3" width="14" height="18" rx="2"/>
+              <path d="M18 7l2.5 1.2a1 1 0 0 1 .4 1.3l-5 10.5"/>
+              <path d="M11 8l1 2 2 1-2 1-1 2-1-2-2-1 2-1 1-2z" fill="#f2d06b" fill-opacity="0.4"/>
+            </svg>
+          </div>
+          <span class="exp-badge">Experience IV · Keepsake Card</span>
+          <h3>Random Christmas Greeting Card</h3>
+          <p>Pick a card from the velvet collection to flip it open and reveal a heartfelt, personalised Christmas wish written for you.</p>
+          <span class="btn btn-outline">Draw a Card</span>
+        </article>
+
+        <!-- 5. Christmas Carol Performance Video -->
+        <article class="exp-card featured" tabindex="0" role="button" data-open-view="video-view" aria-label="Open Christmas Carol Performance Video">
+          <div class="exp-icon-wrap" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#f2d06b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="4" width="20" height="16" rx="2.5"/>
+              <polygon points="10,8.5 16,12 10,15.5" fill="#f2d06b"/>
+            </svg>
+          </div>
+          <span class="exp-badge">Experience V · Feature Screening</span>
+          <h3>Christmas Carol Performance Video</h3>
+          <p>Settle in for a special screening of the Christmas carol performance. Background music will pause gracefully while the video plays.</p>
+          <span class="btn btn-gold">Watch Performance</span>
+        </article>
+      </div>
+
+      <div class="final-note-banner">
+        <p id="final-message-el"></p>
+      </div>
+    </main>
+
+    <!-- =================================================================
+         EXPERIENCE 1: CHRISTMAS ADVENTURE GAME
+         ================================================================= -->
+    <section id="adventure-view" class="view" aria-label="Christmas Adventure Game">
+      <div class="back-btn-row">
+        <button class="btn btn-outline" data-open-view="dashboard-view">← Back to Dashboard</button>
+      </div>
+      <div class="experience-header">
+        <h2 class="display-title">The Midnight Lantern</h2>
+        <p class="serif-subtitle">A short winter journey for <span class="js-visitor-name">Friend</span></p>
+      </div>
+
+      <div class="adventure-stage">
+        <div class="adventure-meta">
+          <span id="adv-chapter">Chapter I</span>
+          <span id="adv-keepsake">Keepsake: None yet</span>
+        </div>
+
+        <div class="adventure-scene-art" id="adv-art" aria-hidden="true"></div>
+
+        <div class="adventure-content" id="adv-content">
+          <h3 class="adventure-title" id="adv-title"></h3>
+          <p class="adventure-text" id="adv-text"></p>
+          <div class="adventure-choices" id="adv-choices"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         EXPERIENCE 2: SECRET ENVELOPES
+         ================================================================= -->
+    <section id="envelopes-view" class="view" aria-label="Secret Envelopes">
+      <div class="back-btn-row">
+        <button class="btn btn-outline" data-open-view="dashboard-view">← Back to Dashboard</button>
+      </div>
+      <div class="experience-header">
+        <h2 class="display-title">Secret Envelopes</h2>
+        <p class="serif-subtitle">Six letters lie sealed in wax. You may open only two — choose the ones that call to you, <span class="js-visitor-name">Friend</span>.</p>
+        <div class="limit-pill" id="env-limit-pill">2 of 2 envelopes remaining</div>
+      </div>
+
+      <div class="envelopes-grid" id="envelopes-grid"></div>
+    </section>
+
+    <!-- =================================================================
+         EXPERIENCE 3: THE SURPRISE GIFT TREE
+         ================================================================= -->
+    <section id="tree-view" class="view" aria-label="The Surprise Gift Tree">
+      <div class="back-btn-row">
+        <button class="btn btn-outline" data-open-view="dashboard-view">← Back to Dashboard</button>
+      </div>
+      <div class="experience-header">
+        <h2 class="display-title">The Surprise Gift Tree</h2>
+        <p class="serif-subtitle">Six presents rest beneath the golden star. Unwrap the one gift meant for you, <span class="js-visitor-name">Friend</span>.</p>
+        <div class="limit-pill" id="gift-limit-pill">1 of 1 gift remaining</div>
+      </div>
+
+      <div class="tree-scene">
+        <div class="tree-svg-wrap" aria-hidden="true">
+          <svg viewBox="0 0 360 320" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="treeGreen" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#22523d"/>
+                <stop offset="100%" stop-color="#0d241a"/>
+              </linearGradient>
+              <radialGradient id="starGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fff6cf" stop-opacity="0.95"/>
+                <stop offset="45%" stop-color="#f2d06b" stop-opacity="0.45"/>
+                <stop offset="100%" stop-color="#f2d06b" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <!-- Soft Star Halo -->
+            <circle cx="180" cy="40" r="38" fill="url(#starGlow)"/>
+            <!-- Trunk -->
+            <rect x="160" y="274" width="40" height="42" rx="4" fill="#3a2315"/>
+            <!-- Tree Layers -->
+            <polygon points="180,126 52,278 308,278" fill="url(#treeGreen)"/>
+            <polygon points="180,82 82,216 278,216" fill="url(#treeGreen)"/>
+            <polygon points="180,44 114,148 246,148" fill="url(#treeGreen)"/>
+            <!-- Gold Garland Arcs -->
+            <path d="M132 126 Q180 154 228 126" fill="none" stroke="#d4af37" stroke-width="2" opacity="0.7"/>
+            <path d="M104 186 Q180 226 256 186" fill="none" stroke="#d4af37" stroke-width="2.2" opacity="0.7"/>
+            <path d="M74 246 Q180 292 286 246" fill="none" stroke="#d4af37" stroke-width="2.4" opacity="0.65"/>
+            <!-- Ornaments -->
+            <circle cx="152" cy="122" r="6" fill="#9c2432"/>
+            <circle cx="206" cy="118" r="5" fill="#f2d06b"/>
+            <circle cx="128" cy="182" r="7" fill="#f2d06b"/>
+            <circle cx="184" cy="168" r="6" fill="#b32e3e"/>
+            <circle cx="232" cy="192" r="7" fill="#9c2432"/>
+            <circle cx="106" cy="242" r="8" fill="#9c2432"/>
+            <circle cx="164" cy="236" r="7" fill="#f2d06b"/>
+            <circle cx="218" cy="252" r="8" fill="#f7f1e3"/>
+            <circle cx="264" cy="240" r="6.5" fill="#f2d06b"/>
+            <!-- Top Star -->
+            <polygon points="180,12 187,32 208,32 191,44 197,64 180,52 163,64 169,44 152,32 173,32" fill="#f2d06b"/>
+          </svg>
+        </div>
+
+        <div class="gifts-row" id="gifts-row"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         EXPERIENCE 4: RANDOM CHRISTMAS GREETING CARD
+         ================================================================= -->
+    <section id="cards-view" class="view" aria-label="Random Christmas Greeting Card">
+      <div class="back-btn-row">
+        <button class="btn btn-outline" data-open-view="dashboard-view">← Back to Dashboard</button>
+      </div>
+      <div class="experience-header">
+        <h2 class="display-title">Christmas Greeting Card</h2>
+        <p class="serif-subtitle">Select any card below to turn it over and discover a randomly drawn Christmas wish for <span class="js-visitor-name">Friend</span>.</p>
+      </div>
+
+      <div class="cards-fan" id="cards-fan"></div>
+
+      <div class="greeting-flip-scene" id="greeting-flip-scene">
+        <div class="greeting-flip-card" id="greeting-flip-card">
+          <div class="greeting-face greeting-front">
+            <div style="font-size:2rem;margin-bottom:12px;">✦</div>
+            <h3 class="display-title" style="font-size:1.4rem;">For <span class="js-visitor-name">Friend</span></h3>
+            <p class="serif-subtitle" style="margin-top:8px;">Opening your greeting...</p>
+          </div>
+          <div class="greeting-face greeting-back">
+            <div style="font-size:1.5rem;color:#c9a236;margin-bottom:8px;">✦</div>
+            <h3 id="gc-title">Warmest Christmas Wishes</h3>
+            <p id="gc-message"></p>
+            <div class="greeting-signoff" id="gc-signoff">— With warmth and holiday cheer</div>
+          </div>
+        </div>
+        <div class="greeting-actions">
+          <button class="btn btn-gold" id="draw-another-card-btn">Draw Another Card</button>
+          <button class="btn btn-outline" data-open-view="dashboard-view">Return to Dashboard</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         EXPERIENCE 5: CHRISTMAS CAROL PERFORMANCE VIDEO
+         ================================================================= -->
+    <section id="video-view" class="view" aria-label="Christmas Carol Performance Video">
+      <div class="back-btn-row">
+        <button class="btn btn-outline" data-open-view="dashboard-view">← Back to Dashboard</button>
+      </div>
+      <div class="experience-header">
+        <h2 class="display-title">Christmas Carol Performance</h2>
+        <p class="serif-subtitle">Dim the lights and enjoy this special holiday performance, <span class="js-visitor-name">Friend</span>.</p>
+      </div>
+
+      <div class="cinema-frame">
+        <div class="video-stage">
+          <video id="carol-video" preload="metadata" playsinline></video>
+
+          <!-- Intro / Error / Ending Overlay -->
+          <div class="video-overlay" id="video-overlay">
+            <div style="font-size:2rem;color:#f2d06b;margin-bottom:10px;">✦</div>
+            <h3 id="video-overlay-title">Ready for the Performance</h3>
+            <p id="video-overlay-text">Press play below to begin the Christmas carol screening. The background music will pause automatically while the video plays.</p>
+            <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;">
+              <button class="btn btn-gold" id="video-overlay-play-btn">Play Performance</button>
+              <button class="btn btn-outline" data-open-view="dashboard-view">Return to Dashboard</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Custom Video Controls -->
+        <div class="video-controls" aria-label="Video controls">
+          <button class="vc-btn" id="vc-play" type="button">Play</button>
+          <input type="range" class="vc-seek" id="vc-seek" min="0" max="100" value="0" aria-label="Seek video">
+          <span class="vc-time" id="vc-time">0:00 / 0:00</span>
+          <button class="vc-btn" id="vc-mute" type="button">Mute</button>
+          <input type="range" class="vc-vol" id="vc-vol" min="0" max="1" step="0.05" value="1" aria-label="Video volume">
+          <button class="vc-btn" id="vc-replay" type="button">Replay</button>
+          <button class="vc-btn" id="vc-fullscreen" type="button">Fullscreen</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      Crafted with warmth for The Christmas Gift Experience.
+    </footer>
+  </div>
+
+  <!-- Letter / Gift Reveal Modal -->
+  <div class="modal-backdrop" id="letter-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="letter-modal">
+      <div class="modal-eyebrow" id="modal-eyebrow">A Special Note</div>
+      <h3 id="modal-title">Merry Christmas</h3>
+      <p id="modal-message"></p>
+      <button class="btn btn-burgundy" id="modal-close-btn" type="button">Close</button>
+    </div>
+  </div>
+
+  <!-- Persistent Background Audio Bar -->
+  <audio id="bg-audio" loop preload="none"></audio>
+  <div class="audio-bar" id="audio-bar" aria-label="Background music controls">
+    <button class="audio-icon-btn" id="audio-play-btn" type="button" aria-label="Play or pause background music">▶</button>
+    <span class="audio-label" id="audio-label">Christmas Ambience</span>
+    <button class="audio-icon-btn" id="audio-mute-btn" type="button" aria-label="Mute or unmute background music">♪</button>
+    <input type="range" class="audio-slider" id="audio-volume-slider" min="0" max="1" step="0.05" value="0.35" aria-label="Background music volume">
+  </div>
+
+  <script>
+    /* =================================================================
+       EDITABLE CONTENT CONFIGURATION
+       Edit messages, media URLs, envelopes, gifts, cards & story here.
+       ================================================================= */
+    const BACKGROUND_MUSIC_SRC = "media/christmas-music.mp3";
+ 
+    const CONFIG = {
+      BACKGROUND_MUSIC_SRC,
+      VIDEO_SRC: "media/carol-video.mp4",
+      VIDEO_POSTER_SRC: "",
+      welcomeTitle: "The Christmas Gift Experience",
+      welcomeSubtitle: "A private winter evening of stories, secrets, and carols prepared just for you.",
+      finalMessage: "May your holidays be filled with quiet peace, genuine laughter, and people who make every season brighter.",
+
+      // Experience 2: Secret Envelopes (Exactly 6)
+      envelopes: [
+        {
+          id: "env-1",
+          label: "Velvet Crimson",
+          envelopeColor: "linear-gradient(155deg, #7a1c28 0%, #4d1018 100%)",
+          sealColor: "#b32e3e",
+          title: "A Quiet Christmas Wish",
+          message: "Dear {name}, may this season give you permission to slow down, breathe deeply, and appreciate how far you have come this year."
+        },
+        {
+          id: "env-2",
+          label: "Forest Pine",
+          envelopeColor: "linear-gradient(155deg, #1d4d38 0%, #0f291e 100%)",
+          sealColor: "#c9a236",
+          title: "For the New Year Ahead",
+          message: "May the coming year bring you steady peace, good health, and small unexpected moments that make you genuinely smile, {name}."
+        },
+        {
+          id: "env-3",
+          label: "Midnight Slate",
+          envelopeColor: "linear-gradient(155deg, #273b4f 0%, #162330 100%)",
+          sealColor: "#7a1c28",
+          title: "A Note of Gratitude",
+          message: "Thank you for being yourself, {name}. The kindness and sincerity you bring to others matter more than you probably realize."
+        },
+        {
+          id: "env-4",
+          label: "Burgundy Gold",
+          envelopeColor: "linear-gradient(155deg, #5c141d 0%, #360b10 100%)",
+          sealColor: "#d4af37",
+          title: "Warmth on Cold Days",
+          message: "Whenever a winter day feels a little too heavy, remember that brighter mornings always return. Wishing you warmth and comfort, {name}."
+        },
+        {
+          id: "env-5",
+          label: "Antique Bronze",
+          envelopeColor: "linear-gradient(155deg, #6b5122 0%, #3e2e12 100%)",
+          sealColor: "#7a1c28",
+          title: "Little Holiday Joke",
+          message: "Why did the Christmas tree go to the barber, {name}? It needed a little trimming! Wishing you plenty of laughter this season."
+        },
+        {
+          id: "env-6",
+          label: "Evergreen Mist",
+          envelopeColor: "linear-gradient(155deg, #2b5443 0%, #142a21 100%)",
+          sealColor: "#b32e3e",
+          title: "A Keepsake Blessing",
+          message: "May your home be filled with calm evenings, honest conversations, and memories you will smile about for years to come, {name}."
+        }
+      ],
+
+      // Experience 3: The Surprise Gift Tree (Exactly 10)
+      gifts: [
+        {
+          id: "gift-1",
+          label: "Crimson Velvet",
+          boxColor: "#7a1c28",
+          ribbonColor: "#f2d06b",
+          pattern: "stripes",
+          title: "A Heartfelt Christmas Wish",
+          message: "Dear {name}, my wish for you this Christmas is simple and deep: that you feel truly surrounded by warmth, that your mind gets a moment of real rest, and that peace finds a quiet place in your home and stays there."
+        },
+        {
+          id: "gift-2",
+          label: "Emerald Pine",
+          boxColor: "#1d4d38",
+          ribbonColor: "#f2d06b",
+          pattern: "polka",
+          title: "On Genuine Friendship",
+          message: "Real friendship is rare, {name}. It is the comfort of being understood without having to explain yourself too much. Thank you for being someone whose presence makes ordinary days feel lighter and brighter."
+        },
+        {
+          id: "gift-3",
+          label: "Warm Ivory",
+          boxColor: "#e8dec8",
+          ribbonColor: "#7a1c28",
+          pattern: "stars",
+          title: "A Reminder of Your Worth",
+          message: "In case nobody has said this lately, {name}: you matter far more than you realize. Your kindness, the way you care about small things, and the effort you put in every day leave a quiet mark on the people around you."
+        },
+        {
+          id: "gift-4",
+          label: "Midnight Sky",
+          boxColor: "#1e3244",
+          ribbonColor: "#e5c158",
+          pattern: "plaid",
+          title: "For the Difficult Days",
+          message: "Life is not always easy, {name}. When a heavy day comes, please be gentle with yourself. You have already survived every hard season before this one, and you have more strength inside you than you give yourself credit for."
+        },
+        {
+          id: "gift-5",
+          label: "Burgundy Foil",
+          boxColor: "#541422",
+          ribbonColor: "#f7f1e3",
+          pattern: "diagonal",
+          title: "Memories We Carry",
+          message: "One of the finest gifts life gives us is the collection of small memories we gather with good people, {name}—shared laughs, late conversations, and quiet moments we did not know would stay with us forever."
+        },
+        {
+          id: "gift-6",
+          label: "Antique Gold",
+          boxColor: "#b88e25",
+          ribbonColor: "#5c141d",
+          pattern: "shimmer",
+          title: "Hope for the Coming Year",
+          message: "As a new year begins, {name}, may it greet you with fresh beginnings, steady progress, and unexpected good news. May the things you have been patiently hoping for finally start falling into place."
+        },
+        {
+          id: "gift-7",
+          label: "Cranberry Plaid",
+          boxColor: "#9c2838",
+          ribbonColor: "#fff6cf",
+          pattern: "plaid",
+          title: "Enjoy the Simple Things",
+          message: "This is your gentle reminder to slow down and smile, {name}. Enjoy a warm drink while it is still hot, listen to your favorite song a little louder, and let yourself be happy about the small good things right in front of you."
+        },
+        {
+          id: "gift-8",
+          label: "Forest Sage",
+          boxColor: "#2d5946",
+          ribbonColor: "#e8dec8",
+          pattern: "stripes",
+          title: "A Note of Gratitude",
+          message: "Thank you, {name}, simply for being who you are. The world feels noticeably warmer because of people with sincere hearts, and I am genuinely grateful that our paths crossed."
+        },
+        {
+          id: "gift-9",
+          label: "Royal Plum",
+          boxColor: "#4a243d",
+          ribbonColor: "#f2d06b",
+          pattern: "stars",
+          title: "An Unexpected Surprise",
+          message: "Here is something unexpected for you, {name}: somewhere out there, someone is glad you exist, thankful for a kindness you probably forgot you offered, and quietly rooting for your happiness."
+        },
+        {
+          id: "gift-10",
+          label: "Starlight Silver",
+          boxColor: "#5e6a70",
+          ribbonColor: "#f2d06b",
+          pattern: "polka",
+          title: "A Final Christmas Blessing",
+          message: "May your days ahead be filled with steady peace, honest laughter, meaningful friendships, and the quiet confidence that good things are still waiting for you, {name}. Merry Christmas."
+        }
+      ],
+
+      // Experience 4: Random Christmas Greeting Cards (10 unique designs & messages)
+      greetingCards: [
+        {
+          theme: "Friendship",
+          bg: "linear-gradient(155deg, #6e1a25 0%, #3d0c13 100%)",
+          accent: "#f2d06b",
+          icon: "star",
+          label: "Golden Star",
+          title: "The Gift of True Friendship",
+          message: "Dear {name}, genuine friendship is one of life's quietest treasures. Thank you for bringing warmth, honesty, and comfort into the lives of the people lucky enough to know you.",
+          signoff: "— With genuine gratitude"
+        },
+        {
+          theme: "Understanding",
+          bg: "linear-gradient(155deg, #1d4d38 0%, #0e261c 100%)",
+          accent: "#f2d06b",
+          icon: "lantern",
+          label: "Lantern Light",
+          title: "Being Truly Understood",
+          message: "Wishing you people around your table who truly listen and understand you, {name}. May this Christmas remind you that you never have to carry everything alone.",
+          signoff: "— Warmest Christmas wishes"
+        },
+        {
+          theme: "Little Moments",
+          bg: "linear-gradient(155deg, #273b4f 0%, #14202c 100%)",
+          accent: "#f7f1e3",
+          icon: "snow",
+          label: "Winter Frost",
+          title: "Gratitude for Little Moments",
+          message: "Often the best memories are not the loudest ones, {name}. May your Christmas be full of small, genuine joys—warm drinks, easy laughter, and quiet peace.",
+          signoff: "— Wishing you calm and joy"
+        },
+        {
+          theme: "Hope",
+          bg: "linear-gradient(155deg, #5c2a1d 0%, #30140d 100%)",
+          accent: "#f2d06b",
+          icon: "tree",
+          label: "Pine & Gold",
+          title: "Hope After Hard Times",
+          message: "Even after the coldest winter, light always returns, {name}. May every difficult chapter you walked through this year give way to brighter, gentler days ahead.",
+          signoff: "— Always rooting for you"
+        },
+        {
+          theme: "Strength",
+          bg: "linear-gradient(155deg, #4b2338 0%, #26111c 100%)",
+          accent: "#f2d06b",
+          icon: "bell",
+          label: "Silver Bell",
+          title: "Quiet Strength",
+          message: "You have handled more than most people know, {name}. This Christmas, take a breath and feel proud of how far you have come—your resilience is something truly admirable.",
+          signoff: "— With respect and warmth"
+        },
+        {
+          theme: "Simple Joys",
+          bg: "linear-gradient(155deg, #2d5742 0%, #162b21 100%)",
+          accent: "#fff6cf",
+          icon: "candy",
+          label: "Candy Cane",
+          title: "Happiness in Simple Things",
+          message: "May you find real happiness in the simple, unhurried things this season, {name}—a cozy evening, a familiar song, and the comfort of feeling right at home.",
+          signoff: "— Here's to simple joys"
+        },
+        {
+          theme: "New Beginnings",
+          bg: "linear-gradient(155deg, #7a4c18 0%, #3d2409 100%)",
+          accent: "#fff6cf",
+          icon: "star",
+          label: "New Dawn",
+          title: "The Beauty of New Beginnings",
+          message: "A brand-new chapter is opening soon, {name}. May you step into it with a light heart, clear purpose, and excitement for the good memories waiting to be made.",
+          signoff: "— Cheers to what's ahead"
+        },
+        {
+          theme: "Self-Belief",
+          bg: "linear-gradient(155deg, #333e54 0%, #19202d 100%)",
+          accent: "#f2d06b",
+          icon: "lantern",
+          label: "Guiding Glow",
+          title: "Believe in Yourself",
+          message: "Never forget what you are capable of, {name}. Trust your instincts, value your time, and keep moving toward the life that genuinely makes you feel fulfilled.",
+          signoff: "— Believing in you always"
+        },
+        {
+          theme: "People",
+          bg: "linear-gradient(155deg, #691928 0%, #360b14 100%)",
+          accent: "#e8dec8",
+          icon: "tree",
+          label: "Hearthside",
+          title: "The People Who Matter",
+          message: "At the end of the day, it is the people who make life meaningful, {name}. May you spend this season surrounded by sincere kindness, real laughter, and lasting friendship.",
+          signoff: "— With heartfelt appreciation"
+        },
+        {
+          theme: "Peace & Joy",
+          bg: "linear-gradient(155deg, #1b433a 0%, #0b1f1b 100%)",
+          accent: "#f2d06b",
+          icon: "bell",
+          label: "Christmas Peace",
+          title: "Peace, Success & Happiness",
+          message: "Wishing you deep peace in your heart, steady success in your work, and genuine happiness in your everyday life, {name}. Have a truly memorable Christmas.",
+          signoff: "— Merry Christmas & Happy New Year"
+        }
+      ],
+
+      // Experience 1: Branching Christmas Adventure ("The Midnight Lantern")
+      adventureScenes: {
+        start: {
+          chapter: "Chapter I · The Snowfall Gate",
+          art: "lantern",
+          title: "A Light in the Pine Woods",
+          text: "Snow drifts silently past the wrought-iron gate, {name}. Ahead, a cobbled path winds toward a glowing cottage, while a lantern rests beside a wooden signpost offering two ways into the forest.",
+          choices: [
+            { label: "Pick up the warm brass lantern and take the pine path", next: "pinePath", keepsake: "Brass Lantern" },
+            { label: "Follow the sound of distant carols toward the village square", next: "square", keepsake: "Carol Ribbon" }
+          ]
+        },
+        pinePath: {
+          chapter: "Chapter II · The Silver Pines",
+          art: "tree",
+          title: "Beneath the Frosted Boughs",
+          text: "Your lantern casts pools of amber gold across the fresh snow. Halfway through the pines, a tiny robin perches beside a wooden sleigh bench, looking expectantly toward a velvet pouch resting on the seat.",
+          choices: [
+            { label: "Leave a crumb of gingerbread and open the velvet pouch", next: "pouch", keepsake: "Golden Bell" },
+            { label: "Continue swiftly toward the warm glow on the ridge", next: "ridge" }
+          ]
+        },
+        square: {
+          chapter: "Chapter II · The Village Square",
+          art: "star",
+          title: "The Lantern Market",
+          text: "Strings of golden lights crisscross above the cobblestone square. A kind clockmaker offers you a cup of spiced cider and asks which gift you wish to carry to the hilltop chapel.",
+          choices: [
+            { label: "Carry a tiny music box playing a silent lullaby", next: "chapel", keepsake: "Music Box" },
+            { label: "Accept a sealed envelope dusted with gold leaf", next: "ridge", keepsake: "Gold-Leaf Note" }
+          ]
+        },
+        pouch: {
+          chapter: "Chapter III · The Clearing",
+          art: "star",
+          title: "The Ringing of the Bell",
+          text: "Inside the pouch sits a delicate golden sleigh bell. The moment it touches your hand, it chimes once—soft and clear—and the path ahead blooms with tiny glowing lights leading straight to the cottage door.",
+          choices: [
+            { label: "Knock gently on the cedar cottage door", next: "endingJoy" },
+            { label: "Follow the glowing trail one step higher to the lookout", next: "endingStar" }
+          ]
+        },
+        chapel: {
+          chapter: "Chapter III · The Hilltop Chapel",
+          art: "lantern",
+          title: "A Song in the Frost",
+          text: "Inside the quiet chapel, candles flicker against stained glass. As you wind the little music box, the harmonies blend with the gentle echo of the room, filling the evening with deep peace.",
+          choices: [
+            { label: "Step onto the balcony to watch the village lights below", next: "endingStar" },
+            { label: "Join the warm hearth gathering in the hall next door", next: "endingJoy" }
+          ]
+        },
+        ridge: {
+          chapter: "Chapter III · The Overlook",
+          art: "tree",
+          title: "Above the Quiet Valley",
+          text: "From the ridge, the whole valley glitters like a scatter of fallen stars. A warm fireplace glows inside the wooden cabin beside you, while the northern sky begins to shimmer with faint gold.",
+          choices: [
+            { label: "Enter the cabin where friends have saved you a seat", next: "endingJoy" },
+            { label: "Stay beneath the quiet stars and make a Christmas wish", next: "endingStar" }
+          ]
+        },
+        endingJoy: {
+          chapter: "Finale · Hearth & Home",
+          art: "star",
+          title: "The Warmest Welcome",
+          text: "The door swings open to the scent of cinnamon, cedarwood, and pine. Laughter greets you by name, {name}, and a steaming mug is placed in your hands. You realize the true magic of the night was never at the end of the map—it was the warmth waiting inside.",
+          isEnding: true
+        },
+        endingStar: {
+          chapter: "Finale · Under the Winter Sky",
+          art: "lantern",
+          title: "A Wish Kept Safe",
+          text: "The snow pauses for a single breathless moment as the brightest star overhead seems to lean a little closer. Holding your keepsake close, {name}, you make a quiet wish—and know with peaceful certainty that light will follow you into the year ahead.",
+          isEnding: true
+        }
+      }
+    };
+
+    /* =================================================================
+       STATE & LOCALSTORAGE KEYS
+       ================================================================= */
+    const STORAGE_KEYS = {
+      NAME: "xmas_visitor_name",
+      ENVELOPES: "xmas_opened_envelopes",
+      GIFT: "xmas_opened_gift"
+    };
+
+    let visitorName = "Friend";
+    let openedEnvelopes = [];
+    let openedGiftId = null;
+    let adventureKeepsake = "None yet";
+    let videoSourceLoaded = false;
+    let bgMusicWasPlayingBeforeVideo = false;
+    let isAudioConfigured = false;
+
+    /* Helper: Replace {name} placeholder cleanly */
+    function personalize(str) {
+      return String(str || "").replace(/\{name\}/g, visitorName || "Friend");
+    }
+
+    /* Helper: Check if asset URL is configured (not empty or placeholder) */
+    function isRealUrl(url) {
+      if (!url || typeof url !== "string") return false;
+      const trimmed = url.trim();
+      if (!trimmed || trimmed.startsWith("YOUR_")) return false;
+      return true;
+    }
+
+    /* Safe localStorage readers */
+    function loadState() {
+      try {
+        const savedName = localStorage.getItem(STORAGE_KEYS.NAME);
+        if (savedName) visitorName = savedName;
+        const savedEnv = JSON.parse(localStorage.getItem(STORAGE_KEYS.ENVELOPES) || "[]");
+        if (Array.isArray(savedEnv)) openedEnvelopes = savedEnv.slice(0, 2);
+        const savedGift = localStorage.getItem(STORAGE_KEYS.GIFT);
+        if (savedGift) openedGiftId = savedGift;
+      } catch (e) {
+        // Ignore storage errors in restricted environments
+      }
+    }
+
+    function saveEnvelopes() {
+      try { localStorage.setItem(STORAGE_KEYS.ENVELOPES, JSON.stringify(openedEnvelopes)); } catch (e) {}
+    }
+
+    function saveGift(id) {
+      try { localStorage.setItem(STORAGE_KEYS.GIFT, id); } catch (e) {}
+    }
+
+    /* Testing Reset Utility */
+    window.resetChristmasExperience = function () {
+      try {
+        localStorage.removeItem(STORAGE_KEYS.NAME);
+        localStorage.removeItem(STORAGE_KEYS.ENVELOPES);
+        localStorage.removeItem(STORAGE_KEYS.GIFT);
+      } catch (e) {}
+      openedEnvelopes = [];
+      openedGiftId = null;
+      renderEnvelopes();
+      renderGifts();
+      updateDashboardStatuses();
+      console.info("Christmas Experience localStorage reset complete.");
+    };
+
+    /* =================================================================
+       STRING LIGHTS & AMBIENT SNOW/GOLD PARTICLE CANVAS
+       ================================================================= */
+    function buildStringLights() {
+      const container = document.getElementById("string-lights");
+      if (!container) return;
+      const colors = ["gold", "ivory", "red", "gold"];
+      const count = Math.max(12, Math.floor(window.innerWidth / 72));
+      container.innerHTML = "";
+      for (let i = 0; i < count; i++) {
+        const bulb = document.createElement("span");
+        bulb.className = "bulb " + colors[i % colors.length];
+        bulb.style.animationDelay = (i * 0.23 % 2.4).toFixed(2) + "s";
+        container.appendChild(bulb);
+      }
+
+      // Populate twinkling night sky stars behind Santa's sleigh
+      const sky = document.getElementById("sky-layer");
+      if (sky && !sky.dataset.starsReady) {
+        sky.dataset.starsReady = "1";
+        for (let s = 0; s < 26; s++) {
+          const star = document.createElement("span");
+          star.className = "sky-star";
+          const size = (Math.random() * 2.2 + 1).toFixed(1);
+          star.style.width = size + "px";
+          star.style.height = size + "px";
+          star.style.top = (Math.random() * 170 + 14).toFixed(0) + "px";
+          star.style.left = (Math.random() * 98 + 1).toFixed(1) + "%";
+          star.style.animationDelay = (Math.random() * 3).toFixed(2) + "s";
+          sky.appendChild(star);
+        }
+      }
+    }
+
+    function initAmbientCanvas() {
+      const canvas = document.getElementById("ambient-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let width = canvas.width = window.innerWidth;
+      let height = canvas.height = window.innerHeight;
+      const count = reduceMotion ? 18 : Math.min(70, Math.floor(width / 18));
+      const particles = Array.from({ length: count }, (_, i) => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 2.4 + 0.8,
+        vy: Math.random() * 0.7 + 0.25,
+        vx: (Math.random() - 0.5) * 0.35,
+        gold: i % 5 === 0,
+        alpha: Math.random() * 0.55 + 0.25
+      }));
+
+      window.addEventListener("resize", () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+        for (const p of particles) {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.gold
+            ? `rgba(242, 208, 107, ${p.alpha})`
+            : `rgba(250, 251, 255, ${p.alpha})`;
+          ctx.fill();
+          if (!reduceMotion) {
+            p.y += p.vy;
+            p.x += p.vx;
+            if (p.y > height + 6) { p.y = -6; p.x = Math.random() * width; }
+            if (p.x > width + 6) p.x = -6;
+            if (p.x < -6) p.x = width + 6;
+          }
+        }
+        if (!reduceMotion) requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    /* Navigation between single-page views */
+    function showView(viewId) {
+      document.querySelectorAll(".view, #welcome-view").forEach(v => {
+        v.classList.remove("visible");
+        v.classList.remove("active");
+      });
+      const target = document.getElementById(viewId);
+      if (!target) return;
+      target.classList.add("active");
+      requestAnimationFrame(() => target.classList.add("visible"));
+      if (viewId === "video-view") lazyLoadVideo();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /* Modal helpers for Envelopes & Gifts */
+    const modalBackdrop = document.getElementById("letter-modal-backdrop");
+    function openModal(eyebrow, title, message) {
+      document.getElementById("modal-eyebrow").textContent = eyebrow;
+      document.getElementById("modal-title").textContent = title;
+      document.getElementById("modal-message").textContent = personalize(message);
+      modalBackdrop.classList.add("active");
+      requestAnimationFrame(() => modalBackdrop.classList.add("visible"));
+    }
+    function closeModal() {
+      modalBackdrop.classList.remove("visible");
+      setTimeout(() => modalBackdrop.classList.remove("active"), 320);
+    }
+    document.getElementById("modal-close-btn").addEventListener("click", closeModal);
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) closeModal();
+    });
+
+    /* Background audio controls */
+    const bgAudio = document.getElementById("bg-audio");
+    const audioBar = document.getElementById("audio-bar");
+    const audioPlayBtn = document.getElementById("audio-play-btn");
+    const audioMuteBtn = document.getElementById("audio-mute-btn");
+    const audioVolSlider = document.getElementById("audio-volume-slider");
+    const audioLabel = document.getElementById("audio-label");
+
+    function initBackgroundAudio() {
+      audioBar.classList.add("visible");
+      bgAudio.volume = parseFloat(audioVolSlider.value);
+      if (!isRealUrl(CONFIG.BACKGROUND_MUSIC_SRC)) {
+        isAudioConfigured = false;
+        audioLabel.textContent = "Add music URL in CONFIG";
+        return;
+      }
+      isAudioConfigured = true;
+      if (!bgAudio.src) bgAudio.src = CONFIG.BACKGROUND_MUSIC_SRC;
+      bgAudio.play().then(() => {
+        audioPlayBtn.textContent = "⏸";
+      }).catch(() => {
+        audioPlayBtn.textContent = "▶";
+      });
+    }
+
+    audioPlayBtn.addEventListener("click", () => {
+      if (!isAudioConfigured) return;
+      if (bgAudio.paused) {
+        bgAudio.play().then(() => { audioPlayBtn.textContent = "⏸"; }).catch(() => {});
+      } else {
+        bgAudio.pause();
+        audioPlayBtn.textContent = "▶";
+      }
+    });
+
+    audioMuteBtn.addEventListener("click", () => {
+      bgAudio.muted = !bgAudio.muted;
+      audioMuteBtn.textContent = bgAudio.muted ? "✕" : "♪";
+    });
+
+    audioVolSlider.addEventListener("input", (e) => {
+      bgAudio.volume = parseFloat(e.target.value);
+      bgAudio.muted = bgAudio.volume === 0;
+      audioMuteBtn.textContent = bgAudio.muted ? "✕" : "♪";
+    });
+
+    /* Adventure Game Renderer */
+    function renderAdventureScene(sceneKey) {
+      const scene = CONFIG.adventureScenes[sceneKey];
+      if (!scene) return;
+      const content = document.getElementById("adv-content");
+      content.classList.add("fading");
+      setTimeout(() => {
+        document.getElementById("adv-chapter").textContent = scene.chapter;
+        document.getElementById("adv-keepsake").textContent = "Keepsake: " + adventureKeepsake;
+        document.getElementById("adv-art").innerHTML = getCardIconSVG(scene.art, "#f2d06b");
+        document.getElementById("adv-title").textContent = scene.title;
+        document.getElementById("adv-text").textContent = personalize(scene.text);
+
+        const choicesEl = document.getElementById("adv-choices");
+        choicesEl.innerHTML = "";
+        if (scene.isEnding) {
+          const replayBtn = document.createElement("button");
+          replayBtn.className = "btn btn-gold";
+          replayBtn.textContent = "Play Again";
+          replayBtn.addEventListener("click", () => {
+            adventureKeepsake = "None yet";
+            renderAdventureScene("start");
+          });
+          const backBtn = document.createElement("button");
+          backBtn.className = "btn btn-outline";
+          backBtn.textContent = "Return to Dashboard";
+          backBtn.addEventListener("click", () => showView("dashboard-view"));
+          const row = document.createElement("div");
+          row.style.cssText = "display:flex;flex-wrap:wrap;gap:12px;";
+          row.append(replayBtn, backBtn);
+          choicesEl.appendChild(row);
+        } else {
+          scene.choices.forEach(choice => {
+            const btn = document.createElement("button");
+            btn.className = "choice-btn";
+            btn.innerHTML = `<span>${choice.label}</span><span class="choice-arrow">→</span>`;
+            btn.addEventListener("click", () => {
+              if (choice.keepsake) adventureKeepsake = choice.keepsake;
+              renderAdventureScene(choice.next);
+            });
+            choicesEl.appendChild(btn);
+          });
+        }
+        content.classList.remove("fading");
+      }, 220);
+    }
+
+    /* Magical burst particles when opening a gift */
+    function spawnGiftBurst(originEl, colorA, colorB) {
+      const rect = originEl.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const colors = [colorA || "#f2d06b", colorB || "#fff6cf", "#e05a6a", "#f2d06b"];
+      for (let i = 0; i < 20; i++) {
+        const p = document.createElement("span");
+        p.className = "gift-burst-particle";
+        const angle = (Math.PI * 2 * i) / 20 + (Math.random() - 0.5) * 0.2;
+        const dist = 55 + Math.random() * 75;
+        p.style.left = cx + "px";
+        p.style.top = cy + "px";
+        p.style.background = colors[i % colors.length];
+        p.style.setProperty("--tx", (Math.cos(angle) * dist).toFixed(1) + "px");
+        p.style.setProperty("--ty", (Math.sin(angle) * dist - 20).toFixed(1) + "px");
+        p.style.setProperty("--rot", (Math.random() * 320 - 160).toFixed(0) + "deg");
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 980);
+      }
+    }
+
+    function updateNamePlaceholders() {
+      document.querySelectorAll(".js-visitor-name").forEach(el => {
+        el.textContent = visitorName || "Friend";
+      });
+    }
+
+    function updateDashboardStatuses() {
+      const envLeft = Math.max(0, 2 - openedEnvelopes.length);
+      const envStatus = document.getElementById("dash-env-status");
+      if (envStatus) {
+        envStatus.textContent = envLeft === 0
+          ? "Both envelopes opened (tap to re-read)"
+          : envLeft + " of 2 envelopes remaining";
+      }
+      const giftStatus = document.getElementById("dash-gift-status");
+      if (giftStatus) {
+        giftStatus.textContent = openedGiftId
+          ? "Gift unwrapped (tap to view again)"
+          : "1 gift waiting to be unwrapped";
+      }
+    }
+
+    /* =================================================================
+       EXPERIENCE 3: THE SURPRISE GIFT TREE (1-OPEN LIMIT, 10 BOXES)
+       ================================================================= */
+    function buildGiftPatternSVG(pattern, id, ribbonColor) {
+      if (pattern === "stripes") {
+        return `<defs><pattern id="pat-${id}" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="10" fill="${ribbonColor}" fill-opacity="0.22"/></pattern></defs><rect x="13" y="34" width="64" height="46" rx="4" fill="url(#pat-${id})"/>`;
+      }
+      if (pattern === "polka") {
+        return `<circle cx="24" cy="46" r="2.6" fill="${ribbonColor}" fill-opacity="0.32"/><circle cx="64" cy="46" r="2.6" fill="${ribbonColor}" fill-opacity="0.32"/><circle cx="24" cy="68" r="2.6" fill="${ribbonColor}" fill-opacity="0.32"/><circle cx="64" cy="68" r="2.6" fill="${ribbonColor}" fill-opacity="0.32"/>`;
+      }
+      if (pattern === "stars") {
+        return `<text x="20" y="54" font-size="11" fill="${ribbonColor}" opacity="0.45">✦</text><text x="58" y="68" font-size="11" fill="${ribbonColor}" opacity="0.45">✦</text>`;
+      }
+      if (pattern === "plaid") {
+        return `<rect x="13" y="52" width="64" height="4" fill="${ribbonColor}" fill-opacity="0.2"/><rect x="24" y="34" width="4" height="46" fill="${ribbonColor}" fill-opacity="0.18"/><rect x="62" y="34" width="4" height="46" fill="${ribbonColor}" fill-opacity="0.18"/>`;
+      }
+      return `<rect x="13" y="34" width="64" height="46" rx="4" fill="rgba(255,255,255,0.08)"/>`;
+    }
+
+    function renderGifts() {
+      const row = document.getElementById("gifts-row");
+      const pill = document.getElementById("gift-limit-pill");
+      pill.textContent = openedGiftId
+        ? "0 of 1 gift remaining — tap your unwrapped gift to view again"
+        : "1 of 1 gift remaining (10 presents beneath the tree)";
+
+      row.innerHTML = "";
+      CONFIG.gifts.forEach(gift => {
+        const isOpened = openedGiftId === gift.id;
+        const isDisabled = Boolean(openedGiftId) && !isOpened;
+
+        const btn = document.createElement("button");
+        btn.className = "gift-box-btn" + (isOpened ? " opened" : "") + (isDisabled ? " disabled" : "");
+        btn.disabled = isDisabled;
+        btn.setAttribute("aria-label", `${gift.label}${isOpened ? " (Opened)" : isDisabled ? " (Unavailable)" : " (Click to unwrap)"}`);
+
+        btn.innerHTML = `
+          <svg width="86" height="82" viewBox="0 0 90 86" fill="none" aria-hidden="true">
+            <!-- Box Body -->
+            <rect x="13" y="34" width="64" height="46" rx="4" fill="${gift.boxColor}" stroke="rgba(242,208,107,0.4)" stroke-width="1"/>
+            ${buildGiftPatternSVG(gift.pattern, gift.id, gift.ribbonColor)}
+            <rect x="40" y="34" width="10" height="46" fill="${gift.ribbonColor}"/>
+            <!-- Lid -->
+            <g class="gift-lid">
+              <rect x="9" y="23" width="72" height="14" rx="3" fill="${gift.boxColor}" stroke="rgba(242,208,107,0.5)" stroke-width="1"/>
+              <rect x="40" y="23" width="10" height="14" fill="${gift.ribbonColor}"/>
+              <!-- Bow -->
+              <path d="M45 23 C33 6, 20 14, 34 23 Z" fill="${gift.ribbonColor}"/>
+              <path d="M45 23 C57 6, 70 14, 56 23 Z" fill="${gift.ribbonColor}"/>
+            </g>
+          </svg>
+          <span class="gift-box-caption">${gift.label}</span>
+          <span class="gift-box-status">${isOpened ? "Opened" : isDisabled ? "Locked" : "Unwrap"}</span>
+        `;
+
+        btn.addEventListener("click", () => {
+          if (isDisabled) return;
+          if (!isOpened) {
+            openedGiftId = gift.id;
+            saveGift(gift.id);
+            updateDashboardStatuses();
+            btn.classList.add("opened");
+            spawnGiftBurst(btn, gift.ribbonColor, "#f2d06b");
+            setTimeout(() => {
+              openModal("Surprise Gift · " + gift.label, gift.title, gift.message);
+              renderGifts();
+            }, 520);
+          } else {
+            openModal("Surprise Gift · " + gift.label, gift.title, gift.message);
+          }
+        });
+
+        row.appendChild(btn);
+      });
+    }
+
+    /* =================================================================
+       EXPERIENCE 4: RANDOM CHRISTMAS GREETING CARD (10 UNIQUE DESIGNS)
+       ================================================================= */
+    function getCardIconSVG(type, color) {
+      if (type === "tree") return `<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.5"><path d="M12 3l-5 7h3l-4 7h12l-4-7h3l-5-7z"/><path d="M12 17v4"/></svg>`;
+      if (type === "lantern") return `<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.5"><rect x="7" y="6" width="10" height="12" rx="2"/><path d="M9 6l1-3h4l1 3"/><circle cx="12" cy="12" r="2" fill="${color}" fill-opacity="0.6"/></svg>`;
+      if (type === "bell") return `<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.5"><path d="M18 16H6l1.5-6a4.5 4.5 0 0 1 9 0L18 16z"/><circle cx="12" cy="19" r="1.5"/></svg>`;
+      if (type === "snow") return `<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.5"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1"/></svg>`;
+      if (type === "candy") return `<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round"><path d="M16 7a3 3 0 0 0-6 0v13"/></svg>`;
+      return `<svg width="42" height="42" viewBox="0 0 24 24" fill="${color}" fill-opacity="0.88"><path d="M12 2l2.6 6.8L22 12l-7.4 3.2L12 22l-2.6-6.8L2 12l7.4-3.2L12 2z"/></svg>`;
+    }
+
+    function renderCardsFan() {
+      const fan = document.getElementById("cards-fan");
+      fan.innerHTML = "";
+      CONFIG.greetingCards.forEach((c, idx) => {
+        const card = document.createElement("button");
+        card.className = "pick-card";
+        card.style.background = c.bg;
+        card.style.borderColor = c.accent;
+        card.style.color = c.accent;
+        card.setAttribute("aria-label", `Select greeting card ${idx + 1}: ${c.label}`);
+        card.innerHTML = `
+          <div style="margin-bottom:8px;">${getCardIconSVG(c.icon, c.accent)}</div>
+          <div style="font-size:0.82rem;letter-spacing:0.06em;">${c.label}</div>
+          <div style="font-family:var(--font-serif);font-style:italic;font-size:0.84rem;color:var(--ivory-muted);margin-top:4px;">${c.theme}</div>
+        `;
+        card.addEventListener("click", () => revealRandomGreetingCard(c));
+        fan.appendChild(card);
+      });
+    }
+
+    function revealRandomGreetingCard(preferredCard) {
+      const cards = CONFIG.greetingCards;
+      const pick = preferredCard || cards[Math.floor(Math.random() * cards.length)];
+      const scene = document.getElementById("greeting-flip-scene");
+      const flipCard = document.getElementById("greeting-flip-card");
+      const front = flipCard.querySelector(".greeting-front");
+      if (front && pick.bg) front.style.background = pick.bg;
+
+      document.getElementById("gc-title").textContent = pick.title;
+      document.getElementById("gc-message").textContent = personalize(pick.message);
+      document.getElementById("gc-signoff").textContent = pick.signoff || "— Merry Christmas";
+
+      scene.classList.add("active");
+      flipCard.classList.remove("is-flipped");
+      requestAnimationFrame(() => {
+        setTimeout(() => flipCard.classList.add("is-flipped"), 120);
+      });
+      scene.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    document.getElementById("draw-another-card-btn").addEventListener("click", () => revealRandomGreetingCard());
+
+    /* =================================================================
+       EXPERIENCE 2: SECRET ENVELOPES (2-OPEN LIMIT, PERSISTED)
+       ================================================================= */
+    function renderEnvelopes() {
+      const grid = document.getElementById("envelopes-grid");
+      const pill = document.getElementById("env-limit-pill");
+      const remaining = Math.max(0, 2 - openedEnvelopes.length);
+      pill.textContent = remaining === 0
+        ? "0 of 2 envelopes remaining — tap your opened letters to re-read"
+        : `${remaining} of 2 envelopes remaining`;
+
+      grid.innerHTML = "";
+      CONFIG.envelopes.forEach((env, idx) => {
+        const isOpened = openedEnvelopes.includes(env.id);
+        const isDisabled = !isOpened && openedEnvelopes.length >= 2;
+
+        const card = document.createElement("div");
+        card.className = "envelope-card" + (isOpened ? " opened" : "") + (isDisabled ? " disabled" : "");
+        card.style.background = env.envelopeColor;
+        card.setAttribute("role", "button");
+        card.setAttribute("tabindex", isDisabled ? "-1" : "0");
+        card.setAttribute("aria-label", `${env.label}${isOpened ? " (Opened)" : isDisabled ? " (Sealed)" : " (Click to open)"}`);
+
+        card.innerHTML = `
+          <div class="envelope-flap"></div>
+          <div class="wax-seal" style="background:${env.sealColor};">${idx + 1}</div>
+          <div class="envelope-label">${env.label}</div>
+          <div class="envelope-state">${isOpened ? "Opened · Tap to re-read" : isDisabled ? "Sealed" : "Break Seal"}</div>
+        `;
+
+        const handleOpen = () => {
+          if (isDisabled) return;
+          if (!isOpened) {
+            openedEnvelopes.push(env.id);
+            saveEnvelopes();
+            updateDashboardStatuses();
+            card.classList.add("opened");
+            setTimeout(() => {
+              openModal("Secret Envelope · " + env.label, env.title, env.message);
+              renderEnvelopes();
+            }, 420);
+          } else {
+            openModal("Secret Envelope · " + env.label, env.title, env.message);
+          }
+        };
+
+        card.addEventListener("click", handleOpen);
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handleOpen(); }
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    /* =================================================================
+       EXPERIENCE 5: CHRISTMAS CAROL PERFORMANCE VIDEO (LAZY LOADED)
+       ================================================================= */
+    const carolVideo = document.getElementById("carol-video");
+    const vOverlay = document.getElementById("video-overlay");
+    const vOverlayTitle = document.getElementById("video-overlay-title");
+    const vOverlayText = document.getElementById("video-overlay-text");
+    const vOverlayPlayBtn = document.getElementById("video-overlay-play-btn");
+    const vcPlay = document.getElementById("vc-play");
+    const vcSeek = document.getElementById("vc-seek");
+    const vcTime = document.getElementById("vc-time");
+    const vcMute = document.getElementById("vc-mute");
+    const vcVol = document.getElementById("vc-vol");
+    const vcReplay = document.getElementById("vc-replay");
+    const vcFullscreen = document.getElementById("vc-fullscreen");
+
+    function formatTime(sec) {
+      if (!Number.isFinite(sec)) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60).toString().padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function lazyLoadVideo() {
+      if (videoSourceLoaded) return;
+      if (CONFIG.VIDEO_POSTER_SRC && isRealUrl(CONFIG.VIDEO_POSTER_SRC)) {
+        carolVideo.poster = CONFIG.VIDEO_POSTER_SRC;
+      }
+      if (!isRealUrl(CONFIG.VIDEO_SRC)) {
+        vOverlayTitle.textContent = "Video Not Yet Configured";
+        vOverlayText.textContent = "To display your Christmas carol performance, open this HTML file and set CONFIG.VIDEO_SRC to your MP4 video URL.";
+        vOverlayPlayBtn.style.display = "none";
+        vOverlay.classList.remove("hidden");
+        return;
+      }
+      carolVideo.src = CONFIG.VIDEO_SRC;
+      carolVideo.load();
+      videoSourceLoaded = true;
+    }
+
+    function playCarolVideo() {
+      if (!isRealUrl(CONFIG.VIDEO_SRC)) return;
+      vOverlay.classList.add("hidden");
+      carolVideo.play().catch(() => {
+        vOverlayTitle.textContent = "Unable to Play Video";
+        vOverlayText.textContent = "Please check that CONFIG.VIDEO_SRC points to a valid, publicly accessible MP4 (H.264/AAC) file.";
+        vOverlayPlayBtn.style.display = "inline-flex";
+        vOverlay.classList.remove("hidden");
+      });
+    }
+
+    vOverlayPlayBtn.addEventListener("click", playCarolVideo);
+    vcPlay.addEventListener("click", () => {
+      if (carolVideo.paused) playCarolVideo();
+      else carolVideo.pause();
+    });
+
+    carolVideo.addEventListener("play", () => {
+      vcPlay.textContent = "Pause";
+      vOverlay.classList.add("hidden");
+      if (isAudioConfigured && !bgAudio.paused) {
+        bgMusicWasPlayingBeforeVideo = true;
+        bgAudio.pause();
+        audioPlayBtn.textContent = "▶";
+      }
+    });
+
+    carolVideo.addEventListener("pause", () => {
+      vcPlay.textContent = "Play";
+      if (bgMusicWasPlayingBeforeVideo && isAudioConfigured) {
+        bgAudio.play().then(() => { audioPlayBtn.textContent = "⏸"; }).catch(() => {});
+        bgMusicWasPlayingBeforeVideo = false;
+      }
+    });
+
+    carolVideo.addEventListener("ended", () => {
+      vcPlay.textContent = "Play";
+      vOverlayTitle.textContent = "Thank You for Watching";
+      vOverlayText.textContent = personalize("We hope this Christmas carol brought a little extra warmth to your evening, {name}.");
+      vOverlayPlayBtn.textContent = "Replay Performance";
+      vOverlayPlayBtn.style.display = "inline-flex";
+      vOverlay.classList.remove("hidden");
+      if (bgMusicWasPlayingBeforeVideo && isAudioConfigured) {
+        bgAudio.play().then(() => { audioPlayBtn.textContent = "⏸"; }).catch(() => {});
+        bgMusicWasPlayingBeforeVideo = false;
+      }
+    });
+
+    carolVideo.addEventListener("error", () => {
+      if (!videoSourceLoaded) return;
+      vOverlayTitle.textContent = "Video Failed to Load";
+      vOverlayText.textContent = "Please verify CONFIG.VIDEO_SRC is accessible and encoded as MP4 (H.264/AAC).";
+      vOverlayPlayBtn.style.display = "none";
+      vOverlay.classList.remove("hidden");
+    });
+
+    carolVideo.addEventListener("timeupdate", () => {
+      if (!carolVideo.duration) return;
+      vcSeek.value = (carolVideo.currentTime / carolVideo.duration) * 100;
+      vcTime.textContent = `${formatTime(carolVideo.currentTime)} / ${formatTime(carolVideo.duration)}`;
+    });
+
+    vcSeek.addEventListener("input", () => {
+      if (!carolVideo.duration) return;
+      carolVideo.currentTime = (vcSeek.value / 100) * carolVideo.duration;
+    });
+
+    vcMute.addEventListener("click", () => {
+      carolVideo.muted = !carolVideo.muted;
+      vcMute.textContent = carolVideo.muted ? "Unmute" : "Mute";
+    });
+
+    vcVol.addEventListener("input", (e) => {
+      carolVideo.volume = parseFloat(e.target.value);
+      carolVideo.muted = carolVideo.volume === 0;
+      vcMute.textContent = carolVideo.muted ? "Unmute" : "Mute";
+    });
+
+    vcReplay.addEventListener("click", () => {
+      carolVideo.currentTime = 0;
+      playCarolVideo();
+    });
+
+    vcFullscreen.addEventListener("click", () => {
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      } else if (carolVideo.requestFullscreen) {
+        carolVideo.requestFullscreen().catch(() => {});
+      }
+    });
+
+    /* =================================================================
+       INITIALIZATION
+       ================================================================= */
+    document.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      document.getElementById("welcome-title-el").textContent = CONFIG.welcomeTitle;
+      document.getElementById("welcome-subtitle-el").textContent = CONFIG.welcomeSubtitle;
+      document.getElementById("final-message-el").textContent = CONFIG.finalMessage;
+
+      if (visitorName && visitorName !== "Friend") {
+        document.getElementById("visitor-name-input").value = visitorName;
+      }
+
+      buildStringLights();
+      window.addEventListener("resize", buildStringLights);
+      initAmbientCanvas();
+
+      // Welcome Form Submit
+      document.getElementById("welcome-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const input = document.getElementById("visitor-name-input").value.trim();
+        visitorName = input || "Friend";
+        try { localStorage.setItem(STORAGE_KEYS.NAME, visitorName); } catch (err) {}
+        updateNamePlaceholders();
+        updateDashboardStatuses();
+        renderAdventureScene("start");
+        renderEnvelopes();
+        renderGifts();
+        renderCardsFan();
+        initBackgroundAudio();
+        showView("dashboard-view");
+      });
+
+      // Delegated navigation handlers
+      document.querySelectorAll("[data-open-view]").forEach(el => {
+        const go = () => showView(el.getAttribute("data-open-view"));
+        el.addEventListener("click", go);
+        el.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            go();
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>
